@@ -2387,7 +2387,7 @@ namespace x\markdown\from {
         ]);
     }
     function tag($row, array $state, int $deep = 0) {
-        if (!$row) {
+        if (!$row && '0' !== $row) {
             return "";
         }
         if (false === $row[0]) {
@@ -2457,7 +2457,7 @@ namespace x\markdown\from {
         return $s . ($block && !empty($row[1]) ? $tab : "") . ($tag ? '</' . $row[0] . '>' : "");
     }
     function tags($rows, array $state) {
-        if (!$rows) {
+        if (!$rows && '0' !== $rows) {
             return "";
         }
         if (\is_string($rows)) {
