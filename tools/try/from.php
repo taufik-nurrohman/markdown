@@ -17,7 +17,7 @@ require PATH . D . '..' . D . '..' . D . 'from.php';
 require PATH . D . 'from' . D . 'vendor' . D . 'autoload.php';
 
 if ('POST' === $_SERVER['REQUEST_METHOD']) {
-    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'] ?? 1)) {
+    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][md5(__FILE__)] ?? 1)) {
         $_SESSION['alert'] = 'Invalid token.';
         header('location: from.php');
         exit;
@@ -465,7 +465,7 @@ if ("" !== trim($_SESSION['r'][1] ?? "")) {
         $s .= '</fieldset>';
     }
 }
-$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'] = bin2hex(random_bytes(16))) . '">';
+$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'][md5(__FILE__)] = bin2hex(random_bytes(16))) . '">';
 $s .= '</form>';
 
 $s .= '</main>';
