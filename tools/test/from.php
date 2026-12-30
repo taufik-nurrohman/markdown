@@ -274,7 +274,10 @@ CSS;
     $s .= '</style>';
     $s .= '</head>';
     $s .= '<body>';
-    $s .= $text;
+    $s .= strtr($text, [
+        '="1.svg"' => '="../../1.svg"',
+        '="2.svg"' => '="../../2.svg"'
+    ]);
     $s .= '<script>';
     $s .= <<<JS
 const links = document.querySelectorAll('[href^="#"]');

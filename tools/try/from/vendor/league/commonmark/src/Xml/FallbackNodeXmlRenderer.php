@@ -40,7 +40,8 @@ final class FallbackNodeXmlRenderer implements XmlNodeRendererInterface
         }
 
         $type      = $node instanceof AbstractBlock ? 'block' : 'inline';
-        $shortName = \strtolower((new \ReflectionClass($node))->getShortName());
+        $class     = new \ReflectionClass($node);
+        $shortName = $class->isAnonymous() ? 'anonymous' : \strtolower($class->getShortName());
 
         return $this->classCache[$className] = \sprintf('custom_%s_%s', $type, $shortName);
     }
@@ -63,7 +64,15 @@ final class FallbackNodeXmlRenderer implements XmlNodeRendererInterface
                 continue;
             }
 
-            $property->setAccessible(true);
+            if (\PHP_VERSION_ID < 80100) {
+                $property->setAccessible(true);
+            }
+
+            // @phpstan-ignore missingType.checkedException (the property always belongs to the node's class)
+            if (! $property->isInitialized($node)) {
+                continue;
+            }
+
             $value = $property->getValue($node);
             if (self::isValueUsable($value)) {
                 $attrs[$property->getName()] = $value;

@@ -1,11 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
-
-declare(strict_types=1);
 
 namespace Nette\Utils;
 
@@ -22,6 +20,7 @@ final class Iterables
 
 	/**
 	 * Tests for the presence of value.
+	 * @param  iterable<mixed>  $iterable
 	 */
 	public static function contains(iterable $iterable, mixed $value): bool
 	{
@@ -36,6 +35,7 @@ final class Iterables
 
 	/**
 	 * Tests for the presence of key.
+	 * @param  iterable<mixed>  $iterable
 	 */
 	public static function containsKey(iterable $iterable, mixed $key): bool
 	{
@@ -49,12 +49,16 @@ final class Iterables
 
 
 	/**
-	 * Returns the first item (matching the specified predicate if given). If there is no such item, it returns result of invoking $else or null.
+	 * Returns the first item (matching the predicate if given). If there is no such item, returns the result of $else or null.
 	 * @template K
 	 * @template V
+	 * @template E
 	 * @param  iterable<K, V>  $iterable
 	 * @param  ?callable(V, K, iterable<K, V>): bool  $predicate
-	 * @return ?V
+	 * @param  ?callable(): E  $else
+	 * @param-immediately-invoked-callable  $predicate
+	 * @param-immediately-invoked-callable  $else
+	 * @return ($else is null ? ?V : V|E)
 	 */
 	public static function first(iterable $iterable, ?callable $predicate = null, ?callable $else = null): mixed
 	{
@@ -68,12 +72,16 @@ final class Iterables
 
 
 	/**
-	 * Returns the key of first item (matching the specified predicate if given). If there is no such item, it returns result of invoking $else or null.
+	 * Returns the key of the first item (matching the predicate if given). If there is no such item, returns the result of $else or null.
 	 * @template K
 	 * @template V
+	 * @template E
 	 * @param  iterable<K, V>  $iterable
 	 * @param  ?callable(V, K, iterable<K, V>): bool  $predicate
-	 * @return ?K
+	 * @param  ?callable(): E  $else
+	 * @param-immediately-invoked-callable  $predicate
+	 * @param-immediately-invoked-callable  $else
+	 * @return ($else is null ? ?K : K|E)
 	 */
 	public static function firstKey(iterable $iterable, ?callable $predicate = null, ?callable $else = null): mixed
 	{
@@ -87,11 +95,12 @@ final class Iterables
 
 
 	/**
-	 * Tests whether at least one element in the iterator passes the test implemented by the provided function.
+	 * Tests whether at least one element in the iterable passes the test implemented by the provided function.
 	 * @template K
 	 * @template V
 	 * @param  iterable<K, V>  $iterable
 	 * @param  callable(V, K, iterable<K, V>): bool  $predicate
+	 * @param-immediately-invoked-callable  $predicate
 	 */
 	public static function some(iterable $iterable, callable $predicate): bool
 	{
@@ -105,11 +114,12 @@ final class Iterables
 
 
 	/**
-	 * Tests whether all elements in the iterator pass the test implemented by the provided function.
+	 * Tests whether all elements in the iterable pass the test implemented by the provided function.
 	 * @template K
 	 * @template V
 	 * @param  iterable<K, V>  $iterable
 	 * @param  callable(V, K, iterable<K, V>): bool  $predicate
+	 * @param-immediately-invoked-callable  $predicate
 	 */
 	public static function every(iterable $iterable, callable $predicate): bool
 	{
@@ -123,7 +133,7 @@ final class Iterables
 
 
 	/**
-	 * Iterator that filters elements according to a given $predicate. Maintains original keys.
+	 * Returns a generator that yields only elements matching the given $predicate. Maintains original keys.
 	 * @template K
 	 * @template V
 	 * @param  iterable<K, V>  $iterable
@@ -141,7 +151,7 @@ final class Iterables
 
 
 	/**
-	 * Iterator that transforms values by calling $transformer. Maintains original keys.
+	 * Returns a generator that transforms values by calling $transformer. Maintains original keys.
 	 * @template K
 	 * @template V
 	 * @template R
@@ -158,14 +168,14 @@ final class Iterables
 
 
 	/**
-	 * Iterator that transforms keys and values by calling $transformer. If it returns null, the element is skipped.
+	 * Returns a generator that transforms keys and values by calling $transformer. If it returns null, the element is skipped.
 	 * @template K
 	 * @template V
-	 * @template ResV
 	 * @template ResK
+	 * @template ResV
 	 * @param  iterable<K, V>  $iterable
-	 * @param  callable(V, K, iterable<K, V>): ?array{ResV, ResK}  $transformer
-	 * @return \Generator<ResV, ResK>
+	 * @param  callable(V, K, iterable<K, V>): ?array{ResK, ResV}  $transformer
+	 * @return \Generator<ResK, ResV>
 	 */
 	public static function mapWithKeys(iterable $iterable, callable $transformer): \Generator
 	{
@@ -188,9 +198,10 @@ final class Iterables
 	 */
 	public static function repeatable(callable $factory): \IteratorAggregate
 	{
-		return new class ($factory) implements \IteratorAggregate {
+		return new class ($factory(...)) implements \IteratorAggregate {
 			public function __construct(
-				private $factory,
+				/** @var \Closure(): iterable<mixed, mixed> */
+				private readonly \Closure $factory,
 			) {
 			}
 
@@ -215,7 +226,8 @@ final class Iterables
 	{
 		return new class (self::toIterator($iterable)) implements \IteratorAggregate {
 			public function __construct(
-				private \Iterator $iterator,
+				private readonly \Iterator $iterator,
+				/** @var array<array{mixed, mixed}> */
 				private array $cache = [],
 			) {
 			}

@@ -41,7 +41,14 @@ The recommended way to install is via Composer:
 composer require nette/utils
 ```
 
-Nette Utils 4.0 is compatible with PHP 8.0 to 8.5.
+Nette Utils 4.1 is compatible with PHP 8.2 to 8.6.
+
+ <!---->
+
+Supported Versions
+------------------
+
+Version **4.1** is supported. Versions 4.0 and older have reached their end of support and receive no further fixes.
 
  <!---->
 
