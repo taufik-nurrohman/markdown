@@ -22,7 +22,12 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
         header('location: from.php');
         exit;
     }
-    if (strlen($content = $_POST['content'] ?? "") > 102400) {
+    if (is_array($content = $_POST['content'] ?? "")) {
+        $_SESSION['alert'] = 'Parameter <code>content</code> must be a scalar.';
+        header('location: from.php');
+        exit;
+    }
+    if (strlen($content) > 102400) {
         $_SESSION['alert'] = 'For security reasons, the maximum content size has been limited to 100 KiB.';
         header('location: from.php');
         exit;

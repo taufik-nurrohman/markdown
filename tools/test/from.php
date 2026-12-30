@@ -15,6 +15,31 @@ define('PATH', __DIR__);
 
 require PATH . D . '..' . D . '..' . D . 'from.php';
 
+if (is_array($_GET['block'] ?? 0)) {
+    header('location: from.php');
+    exit;
+}
+
+if (is_array($_GET['line'] ?? 0)) {
+    header('location: from.php');
+    exit;
+}
+
+if (is_array($_GET['test'] ?? 0)) {
+    header('location: from.php');
+    exit;
+}
+
+if (is_array($_GET['view'] ?? 0)) {
+    header('location: from.php');
+    exit;
+}
+
+if (is_array($_GET['batch'] ?? 0)) {
+    header('location: from.php');
+    exit;
+}
+
 $block = !!basename($_GET['block'] ?? '1');
 $line = strtoupper(basename($_GET['line'] ?? 'LF'));
 $test = basename($_GET['test'] ?? 'p');
