@@ -118,184 +118,13 @@ function view(string $text) {
 }
 
 function view_result(string $text) {
-    $b1 = 'blockquote, dd, div, dt, figure, h1, h2, h3, h4, h5, h6, hgroup, hr, p, pre, table';
-    $b2 = $b1 . ', dl, ol, ul';
     $s = '<!DOCTYPE html>';
     $s .= '<html dir="ltr">';
     $s .= '<head>';
     $s .= '<meta content="width=device-width" name="viewport">';
     $s .= '<title>Test</title>';
     $s .= '<style>';
-    $s .= <<<CSS
-* {
-  background: 0 0;
-  border: 0;
-  box-sizing: border-box;
-  color: inherit;
-  font: inherit;
-  margin: 0;
-  padding: 0;
-  text-decoration: none;
-}
-a {
-  color: #00f;
-}
-a:focus {
-  color: #f00;
-}
-abbr {
-  border-bottom: 1px dotted #000;
-  cursor: help;
-}
-b, legend, strong, th {
-  font-weight: bold;
-}
-blockquote {
-  border-left: 4px solid #eee;
-  color: #666;
-  padding: 0 0 0 0.75em;
-}
-code, textarea {
-  font: normal normal 0.85em/1.25 monospace;
-}
-code {
-  background: #eee;
-  display: inline-block;
-  padding: 0 0.15em;
-  white-space: pre;
-}
-del {
-  text-decoration: line-through;
-}
-details:open > summary {
-  margin-bottom: 1rem;
-}
-dd, dl {
-  margin-left: 1em;
-}
-ol, ul {
-  margin-left: 2em;
-}
-em, i {
-  font-style: italic;
-}
-fieldset {
-  border: 1px solid #000;
-  padding: 1em;
-}
-caption,
-figcaption {
-  caption-side: bottom;
-  color: #666;
-  font-size: 0.85em;
-  margin-top: 0.5em;
-}
-figure {
-  text-align: center;
-}
-figure img {
-  display: block;
-  margin: 0 auto;
-}
-/* <https://www.modularscale.com/?16&px&1.25> */
-dt, h1, h2, h3, h4, h5, h6 {
-  line-height: 1.25;
-}
-h1 {
-  font-size: 3.815em;
-}
-h2 {
-  font-size: 3.052em;
-}
-h3 {
-  font-size: 2.441em;
-}
-h4 {
-  font-size: 1.953em;
-}
-h5 {
-  font-size: 1.563em;
-}
-dt, h6 {
-  font-size: 1.25em;
-}
-hr {
-  border-top: 1px solid #000;
-}
-ol {
-  list-style-type: decimal;
-}
-ol[type='A' s] {
-  list-style-type: upper-alpha;
-}
-ol[type='I' s] {
-  list-style-type: upper-roman;
-}
-ol[type='a' s] {
-  list-style-type: lower-alpha;
-}
-ol[type='i' s] {
-  list-style-type: lower-roman;
-}
-ul {
-  list-style-type: disc;
-}
-textarea {
-  border: 1px solid #000;
-  padding: 0.25em 0.5em;
-}
-:root {
-  background: #fff;
-  color: #000;
-  font: normal normal 16px/1.5 serif;
-  padding: 1em;
-}
-:target {
-  background: #0f0;
-}
-:where({$b2}) + :where({$b2}) {
-  margin-top: 1rem;
-}
-:where(dt, h1, h2, h3, h4, h5, h6), li::marker {
-  color: #900;
-}
-:where(small, sub, sup) {
-  font-size: 0.75em;
-}
-li:where(:not(:first-child)) > :where({$b1}):where(:first-child) {
-  margin-top: 1rem;
-}
-p img {
-  display: inline-block;
-  position: relative;
-  top: 0.25rem;
-}
-pre {
-  overflow: auto;
-  tab-size: 4;
-}
-pre code {
-  background: #000;
-  color: #fff;
-  display: block;
-  overflow: auto;
-  padding: 0.5em;
-}
-table {
-  border-collapse: collapse;
-  table-layout: fixed;
-  width: 100%;
-}
-td, th {
-  border: 1px solid #000;
-  padding: 0.5em 0.75em;
-  text-align: left;
-  vertical-align: top;
-}
-[role='doc-endnotes'] {
-  font-size: 0.85em;
-}
-CSS;
+    $s .= '*{background:0 0;border:0;box-sizing:border-box;color:inherit;font:inherit;margin:0;padding:0;text-decoration:none}a{color:#00f}a:focus{color:red}abbr{border-bottom:1px dotted #000;cursor:help}b,legend,strong,th{font-weight:700}blockquote{border-left:4px solid #eee;color:#666;padding:0 0 0 .75em}code,textarea{font:.85em/1.25 monospace}code{background:#eee;display:inline-block;padding:0 .15em;white-space:pre}del{text-decoration:line-through}details:open>summary{margin-bottom:1rem}dd,dl{margin-left:1em}ol,ul{margin-left:2em}em,i{font-style:italic}fieldset{border:1px solid #000;padding:1em}caption,figcaption{caption-side:bottom;color:#666;font-size:.85em;margin-top:.5em}figure{text-align:center}figure img{display:block;margin:0 auto}dt,h1,h2,h3,h4,h5,h6{line-height:1.25}h1{font-size:3.815em}h2{font-size:3.052em}h3{font-size:2.441em}h4{font-size:1.953em}h5{font-size:1.563em}dt,h6{font-size:1.25em}hr{border-top:1px solid #000}ol{list-style-type:decimal}ol[type=A s]{list-style-type:upper-alpha}ol[type=I s]{list-style-type:upper-roman}ol[type=a s]{list-style-type:lower-alpha}ol[type=i s]{list-style-type:lower-roman}ul{list-style-type:disc}textarea{border:1px solid #000;padding:.25em .5em}:root{background:#fff;color:#000;font:16px/1.5 serif;padding:1em}:target{background:#0f0}:where(blockquote,dd,div,dt,figure,h1,h2,h3,h4,h5,h6,hgroup,hr,p,pre,table,dl,ol,ul)+:where(blockquote,dd,div,dt,figure,h1,h2,h3,h4,h5,h6,hgroup,hr,p,pre,table,dl,ol,ul){margin-top:1rem}:where(dt,h1,h2,h3,h4,h5,h6),li::marker{color:#900}:where(small,sub,sup){font-size:.75em}li:where(:not(:first-child))>:where(blockquote,dd,div,dt,figure,h1,h2,h3,h4,h5,h6,hgroup,hr,p,pre,table):where(:first-child){margin-top:1rem}p img{display:inline-block;position:relative;top:.25rem}pre{overflow:auto;tab-size:4}pre code{background:#000;color:#fff;display:block;overflow:auto;padding:.5em}table{border-collapse:collapse;table-layout:fixed;width:100%}td,th{border:1px solid #000;padding:.5em .75em;text-align:left;vertical-align:top}[role=doc-endnotes]{font-size:.85em}';
     $s .= '</style>';
     $s .= '</head>';
     $s .= '<body>';
@@ -304,19 +133,7 @@ CSS;
         '="2.svg"' => '="../../2.svg"'
     ]);
     $s .= '<script>';
-    $s .= <<<JS
-const links = document.querySelectorAll('[href^="#"]');
-links && links.length && links.forEach(link => {
-    link.addEventListener('click', function (e) {
-        let target = document.getElementById(this.hash.slice(1));
-        if (target) {
-            location.hash = this.hash;
-            target.scrollIntoView();
-        }
-        e.preventDefault();
-    });
-});
-JS;
+    $s .= 'const links=document.querySelectorAll(\'[href^="#"]\');links&&links.length&&links.forEach(e=>{e.addEventListener("click",function(e){let t=document.getElementById(this.hash.slice(1));t&&(location.hash=this.hash,t.scrollIntoView()),e.preventDefault()})});';
     $s .= '</script>';
     $s .= '</body>';
     $s .= '</html>';
