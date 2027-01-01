@@ -111,37 +111,37 @@ namespace x\markdown\from {
             }
             if ('#' === $c) {
                 ++$n; // Move past `#`
-                $at = \strcspn($value, $not, $i + $n, $limit - ($i + $n));
+                $j = \strcspn($value, $not, $i + $n, $limit - ($i + $n));
                 if (isset($r['id'])) {
-                    $n += $at;
+                    $n += $j;
                     continue;
                 }
-                if ("" === ($s = \substr($value, $i + $n, $at))) {
+                if ("" === ($s = \substr($value, $i + $n, $j))) {
                     return [];
                 }
                 $r['id'] = $s;
-                $n += $at;
+                $n += $j;
                 continue;
             }
             if ('.' === $c) {
                 ++$n; // Move past `.`
-                $at = \strcspn($value, $not, $i + $n, $limit - ($i + $n));
+                $j = \strcspn($value, $not, $i + $n, $limit - ($i + $n));
                 if (\is_string($r['class'] ?? 0)) {
-                    $n += $at;
+                    $n += $j;
                     continue;
                 }
-                if ("" === ($s = \substr($value, $i + $n, $at))) {
+                if ("" === ($s = \substr($value, $i + $n, $j))) {
                     return [];
                 }
                 $r['class'][$s] = 1;
-                $n += $at;
+                $n += $j;
                 continue;
             }
             // <https://spec.commonmark.org/0.31.2#attribute-name>
-            if ($at = \strspn($value, c12, $i + $n, $limit - ($i + $n))) {
-                $at += \strspn($value, c13, $at + $i + $n);
-                $exist = isset($r[$k = \substr($value, $i + $n, $at)]);
-                $n += $at;
+            if ($j = \strspn($value, c12, $i + $n, $limit - ($i + $n))) {
+                $j += \strspn($value, c13, $i + $j + $n);
+                $exist = isset($r[$k = \substr($value, $i + $n, $j)]);
+                $n += $j;
                 // <https://spec.commonmark.org/0.31.2#attribute-value-specification>
                 $n += \strspn($value, c3, $i + $n, $limit - ($i + $n));
                 if ('=' === ($value[$i + $n] ?? 0)) {
@@ -153,19 +153,19 @@ namespace x\markdown\from {
                     // <https://spec.commonmark.org/0.31.2#double-quoted-attribute-value>
                     // <https://spec.commonmark.org/0.31.2#single-quoted-attribute-value>
                     if ('"' === $q || "'" === $q) {
-                        $at = ++$n;
-                        if (false === ($m = \strpos($value, $q, $at + $i))) {
+                        $j = ++$n;
+                        if (false === ($m = \strpos($value, $q, $i + $j))) {
                             return [];
                         }
-                        $exist || ($r[$k] = \substr($value, $at + $i, $m - ($at + $i)));
+                        $exist || ($r[$k] = \substr($value, $i + $j, $m - ($i + $j)));
                         $n = $m - $i + 1;
                         continue;
                     }
                     $n += \strspn($value, c3, $i + $n, $limit - ($i + $n));
                     // <https://spec.commonmark.org/0.31.2#unquoted-attribute-value>
-                    if ($at = \strcspn($value, $not, $i + $n)) {
-                        $exist || ($r[$k] = \substr($value, $i + $n, $at));
-                        $n += $at;
+                    if ($j = \strcspn($value, $not, $i + $n)) {
+                        $exist || ($r[$k] = \substr($value, $i + $n, $j));
+                        $n += $j;
                     }
                     continue;
                 }
@@ -180,7 +180,7 @@ namespace x\markdown\from {
                 }
                 continue;
             }
-            if ($at = \strcspn($value, c3 . ($raw ? "" : '}'), $i + $n)) {
+            if ($j = \strcspn($value, c3 . ($raw ? "" : '}'), $i + $n)) {
                 // If there is an invalid attribute name found in the wrapped attribute syntax, or in the raw attribute
                 // syntax where no class format is provided, the entire attribute syntax must be marked as invalid.
                 if (!$raw || "" === $f) {
@@ -188,9 +188,9 @@ namespace x\markdown\from {
                 }
                 // If a class format is provided, treat it as part of the class name and put it in the class queue.
                 if (!\is_string($r['class'] ?? 0)) {
-                    $r['class'][\sprintf($f, \substr($value, $i + $n, $at))] = 1;
+                    $r['class'][\sprintf($f, \substr($value, $i + $n, $j))] = 1;
                 }
-                $n += $at;
+                $n += $j;
             }
             $n += \strspn($value, c3, $i + $n, $limit - ($i + $n));
         }
@@ -266,14 +266,14 @@ namespace x\markdown\from {
         if ($i + $n >= $limit) {
             return [];
         }
-        $at = $i + $n;
-        while (false !== ($at = \strpos($value, $c, $at))) {
-            if ($at >= $limit) {
+        $j = $i + $n;
+        while (false !== ($j = \strpos($value, $c, $j))) {
+            if ($j >= $limit) {
                 break;
             }
-            $w = \strspn($value, $c, $at, $limit - $at);
-            if ($n === $w && $at + $w <= $limit) {
-                $str = \substr($value, $i + $n, $at - ($i + $n));
+            $w = \strspn($value, $c, $j, $limit - $j);
+            if ($n === $w && $j + $w <= $limit) {
+                $str = \substr($value, $i + $n, $j - ($i + $n));
                 // Line break(s) are converted to space(s)
                 $str = \strtr($str, ["\n" => ' ', "\r\n" => ' ', "\r" => ' ']);
                 // If the resulting string both begins and ends with a space character, but does not consist entirely of
@@ -281,9 +281,9 @@ namespace x\markdown\from {
                 if (\strlen($str) > 1 && ' ' === $str[0] && ' ' === \substr($str, -1) && "" !== \trim($str, ' ')) {
                     $str = \substr($str, 1, -1);
                 }
-                return [$str, $at + $n - $i, [$w, $c]];
+                return [$str, $j + $n - $i, [$w, $c]];
             }
-            $at += $w;
+            $j += $w;
         }
         return [];
     }
@@ -899,7 +899,7 @@ namespace x\markdown\from {
                     continue;
                 }
                 "" !== $s && ($row[] = h($s));
-                $at = null;
+                $j = null;
                 $s = "";
                 $v = [null, null, []];
                 // <https://spec.commonmark.org/0.31.2#inline-link>
@@ -907,7 +907,7 @@ namespace x\markdown\from {
                     $n += \strspn($value, c3, $n + 1) + 1;
                     // <https://spec.commonmark.org/0.31.2#link-destination>
                     if ('<' === ($value[$n] ?? 0)) {
-                        $at = ++$n;
+                        $j = ++$n;
                         while ($n < $limit) {
                             $n += \strcspn($value, c2 . "\\<>", $n);
                             if ($n >= $limit || "\\" !== $value[$n]) {
@@ -916,12 +916,12 @@ namespace x\markdown\from {
                             $n += 2;
                         }
                         if ('>' === ($value[$n] ?? 0)) {
-                            $v[0] = u(v(\substr($value, $at, $n - $at)));
+                            $v[0] = u(v(\substr($value, $j, $n - $j)));
                             ++$n;
                         }
                     } else {
                         $d = 0;
-                        $at = $n;
+                        $j = $n;
                         while ($n < $limit) {
                             if ("\\" === $value[$n]) {
                                 $n += 2;
@@ -944,11 +944,11 @@ namespace x\markdown\from {
                             }
                             ++$n;
                         }
-                        $v[0] = u(v(\substr($value, $at, $n - $at)));
+                        $v[0] = u(v(\substr($value, $j, $n - $j)));
                     }
                     if (isset($v[0]) && ($w = \strspn($value, c3, $n))) {
                         if ('(' === ($q = $value[$n += $w] ?? 0)) {
-                            $at = ++$n;
+                            $j = ++$n;
                             while ($n < $limit) {
                                 $n += \strcspn($value, "\\()", $n, $limit - $n);
                                 if ($n >= $limit || '(' === $value[$n]) {
@@ -958,12 +958,12 @@ namespace x\markdown\from {
                                     $n += 2;
                                     continue;
                                 }
-                                $v[1] = v(\substr($value, $at, $n - $at));
+                                $v[1] = v(\substr($value, $j, $n - $j));
                                 ++$n;
                                 break;
                             }
                         } else if ('"' === $q || "'" === $q) {
-                            $at = ++$n;
+                            $j = ++$n;
                             while ($n < $limit) {
                                 $n += \strcspn($value, "\\" . $q, $n, $limit - $n);
                                 if ($n >= $limit || "\\" !== $value[$n]) {
@@ -973,9 +973,9 @@ namespace x\markdown\from {
                             }
                             // Title isn’t closed properly
                             if ($n >= $limit || $q !== $value[$n]) {
-                                $v[0] = $at = null;
+                                $v[0] = $j = null;
                             } else {
-                                $v[1] = v(\substr($value, $at, $n - $at));
+                                $v[1] = v(\substr($value, $j, $n - $j));
                                 ++$n;
                             }
                         }
@@ -983,23 +983,23 @@ namespace x\markdown\from {
                     $n += \strspn($value, c3, $n);
                     // Link or image isn’t closed properly
                     if (!isset($v[0]) || ')' !== ($value[$n] ?? 0)) {
-                        $v[0] = $at = null;
+                        $v[0] = $j = null;
                     } else {
-                        $at = $n + 1;
+                        $j = $n + 1;
                         $v[3] = 4;
                     }
                 } else if ('[' === ($value[$n = $i + 1] ?? 0)) {
                     // <https://spec.commonmark.org/0.31.2#collapsed-reference-link>
                     if (']' === ($value[$n + 1] ?? 0) && ($key = n(\substr($value, $stack[$z][2][3], $i - $stack[$z][2][3]), ' '))) {
                         if ($f = ($lot[0][f($key)] ?? 0)) {
-                            $at = $i + 3;
+                            $j = $i + 3;
                             $v = $f;
                             $v[3] = 2;
                         }
                     // <https://spec.commonmark.org/0.31.2#full-reference-link>
                     } else if ($key = k($value, $n, $limit)) {
                         if ($f = ($lot[0][f($key[0])] ?? 0)) {
-                            $at = $key[1] + $n;
+                            $j = $key[1] + $n;
                             $v = $f;
                             $v[3] = 1;
                         }
@@ -1007,16 +1007,16 @@ namespace x\markdown\from {
                 // <https://spec.commonmark.org/0.31.2#shortcut-reference-link>
                 } else if ($key = n(\substr($value, $stack[$z][2][3], $i - $stack[$z][2][3]), ' ')) {
                     if ('^' === $key[0] && isset($lot[2][$key])) {
-                        $at = $i + 1;
+                        $j = $i + 1;
                         $suffix = $lot[x1][$key] = ($lot[x1][$key] ?? -1) + 1;
                         $v = [(string) ($n = \array_search($key, \array_keys($lot[2]), true) + 1), $n . ($suffix ? '.' . $suffix : ""), [], x1];
                     } else if ($f = $lot[0][f($key)] ?? 0) {
-                        $at = $i + 1;
+                        $j = $i + 1;
                         $v = $f;
                         $v[3] = 3;
                     }
                 }
-                if (null === $at) {
+                if (null === $j) {
                     // Remove current opener from the delimiter stack
                     $next = $stack[$z][2][2];
                     $prev = $stack[$z][2][1];
@@ -1110,7 +1110,7 @@ namespace x\markdown\from {
                         'title' => $v[1]
                     ], [$v[3]]];
                 }
-                $i = $at;
+                $i = $j;
                 // We don’t store the active state of the stack data on the delimiter stack to save space. Instead, we
                 // use the delimiter length to determine if a stack is active. For example, to turn off a stack, we
                 // simply set the delimiter length to `0`.
