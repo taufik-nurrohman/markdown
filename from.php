@@ -1045,11 +1045,11 @@ namespace x\markdown\from {
                     $chunk[] = $r;
                     $row[$k] = "";
                 }
-                $chunk_at = $stack[$z][2][2];
                 $chunk_last = null;
-                while (null !== $chunk_at && isset($chunk_set[$stack[$chunk_at][2][0]])) {
-                    $chunk_next = $stack[$chunk_at][2][2];
-                    $chunk_v = $stack[$chunk_at];
+                $chunk_z = $stack[$z][2][2];
+                while (null !== $chunk_z && isset($chunk_set[$stack[$chunk_z][2][0]])) {
+                    $chunk_next = $stack[$chunk_z][2][2];
+                    $chunk_v = $stack[$chunk_z];
                     $chunk_v[2][0] = $chunk_set[$chunk_v[2][0]];
                     $chunk_v[2][1] = $chunk_last;
                     $chunk_v[2][2] = null;
@@ -1060,8 +1060,8 @@ namespace x\markdown\from {
                     }
                     $chunk_last = $chunk_current;
                     // Cleanly unlink from the main stack
-                    $parent_next = $stack[$chunk_at][2][2];
-                    $parent_prev = $stack[$chunk_at][2][1];
+                    $parent_next = $stack[$chunk_z][2][2];
+                    $parent_prev = $stack[$chunk_z][2][1];
                     if (null !== $parent_prev) {
                         $stack[$parent_prev][2][2] = $parent_next;
                     }
@@ -1070,12 +1070,12 @@ namespace x\markdown\from {
                     }
                     // Once we have successfully separated the current chunk’s stack from the main stack, we can safely
                     // move the main `$last` cursor backward to the previous node of the main stack.
-                    if ($last === $chunk_at) {
+                    if ($last === $chunk_z) {
                         $last = $parent_prev;
                     }
-                    $stack[$chunk_at][2][1] = null;
-                    $stack[$chunk_at][2][2] = null;
-                    $chunk_at = $chunk_next;
+                    $stack[$chunk_z][2][1] = null;
+                    $stack[$chunk_z][2][2] = null;
+                    $chunk_z = $chunk_next;
                 }
                 // Process emphasis in the chunk
                 if ($deep > 1) {
