@@ -29,7 +29,7 @@
   "license": "MIT",
   "name": "taufik-nurrohman/markdown",
   "require": {
-    "php": ">=7.4"
+    "php": ">=8"
   },
   "support": {
     "docs": "https://github.com/taufik-nurrohman/markdown#readme",
